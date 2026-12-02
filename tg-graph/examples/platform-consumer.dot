@@ -1,0 +1,6 @@
+digraph {
+    ".";
+    "platform";
+    "consumer";
+    "consumer" -> "platform";
+}

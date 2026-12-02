@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""One-command viewer for Terragrunt dependency graphs."""
+from __future__ import annotations
+
+import argparse
+import html
+import shutil
+import subprocess
+import sys
+import webbrowser
+from pathlib import Path
+
+from tg_graph import parse_dot, render
+
+
+def html_document(mermaid: str) -> str:
+    return f'''<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terragrunt · Dependency graph</title>
+<style>
+:root {{ color-scheme: light; }}
+body {{ margin:0; font-family:system-ui,-apple-system,sans-serif; background:#f8fafc; color:#18243a; }}
+header {{ padding:17px 26px; border-bottom:1px solid #e5eaf1; background:white; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; }}
+h1 {{ margin:0; font-size:18px; }}
+p {{ margin:0; font-size:12px; color:#64748b; }}
+main {{ margin:18px; padding:26px; border-radius:14px; min-height:65vh; background:white; overflow:auto; border:1px solid #e5eaf1; }}
+.mermaid {{ display:flex; justify-content:center; }}
+.mermaid svg {{ min-width:600px; max-width:none; height:auto; }}
+small {{ display:block; padding:0 26px 18px; color:#64748b; }}
+</style>
+</head>
+<body>
+<header><div><h1>Terragrunt · Dependency Graph</h1><p>Пунктирные стрелки показывают зависимости между Units</p></div><p>Автоматически построено из terragrunt dag graph</p></header>
+<main><pre class="mermaid">{html.escape(mermaid)}</pre></main>
+<small>Для первого открытия Mermaid загружается из CDN. Если диаграмма не появилась, проверь подключение к интернету.</small>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({{ startOnLoad: true, theme: 'default', securityLevel: 'strict', flowchart: {{ useMaxWidth: false }} }});
+</script>
+</body></html>
+'''
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description='Draw the Terragrunt DAG and open it in a browser.')
+    parser.add_argument('--no-open', action='store_true', help='Do not automatically open the browser')
+    parser.add_argument('--execution-order', action='store_true', help='Arrows: dependency -> dependent')
+    parser.add_argument('--direction', choices=['TB', 'BT', 'LR', 'RL'], default='TB')
+    parser.add_argument('--dot', metavar='FILE', help='Read saved DOT instead of running Terragrunt')
+    args = parser.parse_args()
+    try:
+        if args.dot:
+            dot = Path(args.dot).read_text(encoding='utf-8')
+        else:
+            if not shutil.which('terragrunt'):
+                raise RuntimeError('terragrunt not found in PATH')
+            proc = subprocess.run(['terragrunt', 'dag', 'graph'], text=True, capture_output=True, check=False)
+            if proc.returncode:
+                raise RuntimeError(proc.stderr.strip() or f'terragrunt exited {proc.returncode}')
+            dot = proc.stdout
+        chart = render(*parse_dot(dot), direction=args.direction, invert=args.execution_order)
+        target = Path.cwd() / '.tg-graph'
+        target.mkdir(exist_ok=True)
+        (target / 'graph.mmd').write_text(chart, encoding='utf-8')
+        page = target / 'graph.html'
+        page.write_text(html_document(chart), encoding='utf-8')
+        print('Diagram:', page)
+        print('Mermaid:', target / 'graph.mmd')
+        if not args.no_open:
+            if not webbrowser.open(page.as_uri()):
+                print('Browser could not be opened automatically; open graph.html manually.')
+        return 0
+    except (ValueError, OSError, RuntimeError) as exc:
+        print(f'tg-graph: {exc}', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

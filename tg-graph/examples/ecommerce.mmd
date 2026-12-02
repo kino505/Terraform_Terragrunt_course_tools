@@ -1,0 +1,13 @@
+flowchart TB
+    %% Arrows show dependencies (dependent -> dependency).
+    subgraph S444c1efe97["ecommerce Stack"]
+        subgraph S58ec57b8e9["database Stack"]
+            U99fc6244f4["database"]
+        end
+        U0561fbfa7f["application"]
+        U3dffc06e20["redis"]
+    end
+    U0561fbfa7f -.-> U99fc6244f4
+    U0561fbfa7f -.-> U3dffc06e20
+    classDef unit fill:#e7f0ff,stroke:#4477aa,color:#1b3550
+    class U0561fbfa7f,U99fc6244f4,U3dffc06e20 unit

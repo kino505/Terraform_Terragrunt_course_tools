@@ -1,0 +1,10 @@
+digraph {
+    ".";
+    ".terragrunt-stack/ecommerce";
+    ".terragrunt-stack/ecommerce/.terragrunt-stack/application";
+    ".terragrunt-stack/ecommerce/.terragrunt-stack/application" -> ".terragrunt-stack/ecommerce/.terragrunt-stack/database/.terragrunt-stack/database";
+    ".terragrunt-stack/ecommerce/.terragrunt-stack/application" -> ".terragrunt-stack/ecommerce/.terragrunt-stack/redis";
+    ".terragrunt-stack/ecommerce/.terragrunt-stack/database";
+    ".terragrunt-stack/ecommerce/.terragrunt-stack/database/.terragrunt-stack/database";
+    ".terragrunt-stack/ecommerce/.terragrunt-stack/redis";
+}

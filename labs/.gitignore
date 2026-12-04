@@ -1,0 +1,9 @@
+**/.terraform/
+**/.terragrunt-cache/
+**/.terragrunt-stack/
+**/.tg-graph/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json

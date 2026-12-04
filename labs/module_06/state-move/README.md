@@ -1,0 +1,2 @@
+# 6.2
+В original выполните terraform init, plan, apply. Из корня проекта создайте копии: cp original/terraform.tfstate source.tfstate; cp original/terraform.tfstate original-backup.tfstate. Выполните terraform state mv -state=source.tfstate -state-out=redis.tfstate 'module.redis' 'module.redis'. Скопируйте source.tfstate в storage/terraform.tfstate, redis.tfstate в redis/terraform.tfstate. В обоих новых roots выполните init, state list, plan. Ожидаем No changes. Не применяйте новые roots. Для очистки используйте только original и его неизменённый state.

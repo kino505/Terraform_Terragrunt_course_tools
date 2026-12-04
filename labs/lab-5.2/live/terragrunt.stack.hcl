@@ -1,24 +1,15 @@
 unit "redis" {
-  source = "../catalog/units/redis"
+  source = "../catalog/units/service"
   path   = "redis"
+  values = {
+    name = "dev-redis"
+  }
 }
 
 unit "application" {
-  source = "../catalog/units/application"
+  source = "../catalog/units/service"
   path   = "application"
-
-  autoinclude {
-    dependency "redis" {
-      config_path = unit.redis.path
-
-      mock_outputs_allowed_terraform_commands = ["plan", "validate"]
-      mock_outputs = {
-        endpoint = "mock.invalid"
-      }
-    }
-
-    inputs = {
-      redis_endpoint = dependency.redis.outputs.endpoint
-    }
+  values = {
+    name = "dev-application"
   }
 }
